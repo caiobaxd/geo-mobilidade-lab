@@ -1,9 +1,0 @@
-{
-  "name": "GeoStack Studio — QGIS, GeoPandas & GitHub",
-  "short_name": "GeoStack",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#0f172a",
-  "description": "Curso interativo de QGIS, PyQGIS, GeoPandas e GitHub para Mobilidade, Meio Ambiente e Dados IBGE."
-}
