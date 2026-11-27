@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoStack Studio — QGIS, PyQGIS, GeoPandas & GitHub</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-card: #111827;
+      --bg-card-alt: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-dark: #064e3b;
+      --accent: #38bdf8;
+      --purple: #a78bfa;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --code-bg: #020617;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #1e1b4b 55%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.8rem 1.2rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.85rem; margin-bottom: 0.35rem; color: #f8fafc; }
+    header p { color: #cbd5e1; max-width: 780px; margin: 0 auto 1rem auto; font-size: 0.95rem; }
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-wrap {
+      width: 340px;
+      max-width: 90vw;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      padding: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .progress-bar {
+      height: 10px;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #38bdf8, #a78bfa);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .progress-text { font-size: 0.8rem; color: #a7f3d0; margin-top: 0.25rem; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.8rem 1rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    nav button {
+      background: var(--bg-card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    nav button:hover, nav button.active {
+      background: var(--primary);
+      color: #022c22;
+      border-color: var(--primary);
+    }
+    main { max-width: 1080px; margin: 1.8rem auto; padding: 0 1.2rem 4rem 1.2rem; }
+    .tab-section { display: none; animation: fadeIn 0.25s ease; }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    h2 { font-size: 1.45rem; margin-bottom: 1rem; color: var(--accent); border-left: 4px solid var(--primary); padding-left: 0.75rem; }
+    h3 { font-size: 1.12rem; margin: 1rem 0 0.45rem 0; color: #f1f5f9; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.3rem;
+      margin-bottom: 1.2rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.15); color: var(--primary); }
+    .badge.purple { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+    .badge.warn { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 0.95rem;
+      overflow-x: auto;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      position: relative;
+      margin: 0.7rem 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.22rem 0.55rem;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--primary); color: #022c22; }
+    .search-box {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 1.2rem;
+    }
+    .glossary-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .glossary-card svg {
+      width: 100%;
+      height: 110px;
+      background: #0f172a;
+      border-radius: 8px;
+      margin: 0.6rem 0;
+      border: 1px solid #334155;
+    }
+    .analogy-box {
+      background: rgba(16, 185, 129, 0.1);
+      border-left: 3px solid var(--primary);
+      padding: 0.55rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      color: #d1fae5;
+      margin-top: 0.5rem;
+    }
+    .sim-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+    .sim-bar button {
+      background: var(--bg-card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .sim-bar button.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    svg.map-canvas {
+      width: 100%;
+      height: 310px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #022c22;
+      border: none;
+      padding: 0.68rem 1.15rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 0.6rem;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .flashcard {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      cursor: pointer;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .flashcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .quiz-item { margin-bottom: 1.1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    .quiz-options button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-top: 0.45rem;
+      padding: 0.6rem 0.9rem;
+      background: var(--bg-card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .quiz-options button.correct { background: rgba(16, 185, 129, 0.25); border-color: var(--primary); }
+    .quiz-options button.wrong { background: rgba(239, 68, 68, 0.25); border-color: var(--danger); }
+    .check-complete {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+      background: var(--bg-card-alt);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .step-list { padding-left: 1.2rem; color: #cbd5e1; font-size: 0.92rem; }
+    .step-list li { margin-bottom: 0.45rem; }
+    .checklist-box label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌐 GeoStack Studio — QGIS, PyQGIS, GeoPandas & GitHub</h1>
+    <p>Curso interativo (do zero ao intermediário) para Mobilidade Urbana, Análise Ambiental/Territorial e Dados Socioeconômicos (IBGE) em Fortaleza/CE — com guia completo de portfólio no GitHub.</p>
+    <div class="header-meta">
+      <div>
+        <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-text" id="progressLabel">Progresso: 0% concluído (0/7 módulos)</div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="openTab('tab-glossario', this)">01. Glossário Visual</button>
+    <button onclick="openTab('tab-trilhas', this)">02. Trilhas & Projetos</button>
+    <button onclick="openTab('tab-comparador', this)">03. QGIS vs. Python</button>
+    <button onclick="openTab('tab-simulador', this)">04. Simulador Espacial</button>
+    <button onclick="openTab('tab-github', this)">05. GitHub & Portfólio</button>
+    <button onclick="openTab('tab-ia', this)">06. Prompts IA & Erros</button>
+    <button onclick="openTab('tab-pratica', this)">07. Flashcards & Quiz</button>
+  </nav>
+
+  <main>
+    <!-- ABA 1: GLOSSÁRIO VISUAL DESCOMPLICADO -->
+    <section id="tab-glossario" class="tab-section active">
+      <h2>01. Glossário Visual Descomplicado (Sem "Geografês")</h2>
+      <p style="color:var(--text-muted);margin-bottom:1rem;">Antes de escrever código ou abrir o QGIS, entenda visualmente o significado de cada termo técnico que aparece nos mapas e scripts.</p>
+
+      <input type="text" class="search-box" id="glossarySearch" placeholder="🔍 Filtrar termo (ex.: EPSG, MultiPolygon, GeoPackage, Raster, Buffer, CRS)..." onkeyup="filterGlossary()" />
+
+      <div class="grid-2" id="glossaryGrid">
+        <div class="glossary-card" data-term="epsg 4326 31984 crs projecao coordenadas graus metros sirgas">
+          <div>
+            <span class="badge warn">Sistemas de Coordenadas (CRS)</span>
+            <h3>EPSG:4326 vs. EPSG:31984</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;"><strong>EPSG</strong> é apenas um código numérico (como um CEP de mapas) que diz ao computador qual "régua" usar.</p>
+            <svg viewBox="0 0 300 100">
+              <circle cx="75" cy="50" r="36" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+              <ellipse cx="75" cy="50" rx="18" ry="36" fill="none" stroke="#38bdf8" stroke-dasharray="3" />
+              <line x1="39" y1="50" x2="111" y2="50" stroke="#38bdf8" stroke-dasharray="3" />
+              <text x="35" y="96" fill="#38bdf8" font-size="10">4326: Globo (Graus)</text>
+
+              <rect x="175" y="16" width="90" height="68" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1.5" />
+              <line x1="175" y1="38" x2="265" y2="38" stroke="#10b981" stroke-dasharray="2" />
+              <line x1="175" y1="60" x2="265" y2="60" stroke="#10b981" stroke-dasharray="2" />
+              <line x1="205" y1="16" x2="205" y2="84" stroke="#10b981" stroke-dasharray="2" />
+              <line x1="235" y1="16" x2="235" y2="84" stroke="#10b981" stroke-dasharray="2" />
+              <text x="165" y="96" fill="#10b981" font-size="10">31984: Ceará Plano (Metros)</text>
+            </svg>
+          </div>
+          <div class="analogy-box">
+            <strong>Resumo prático:</strong> Use <code>4326</code> para exibir na internet (Google Maps/Folium) e converta para <code>31984</code> (SIRGAS 2000 / UTM 24S) sempre que for medir metros ou área no Ceará.
+          </div>
+        </div>
+
+        <div class="glossary-card" data-term="polygon multipolygon poligono geometria ilhas blocos">
+          <div>
+            <span class="badge">Tipos de Geometria</span>
+            <h3>Polygon vs. MultiPolygon</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;">Ambos representam áreas fechadas, mas mudam quando um mesmo lugar é dividido em partes separadas.</p>
+            <svg viewBox="0 0 300 100">
+              <polygon points="35,25 105,20 115,75 45,80" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2" />
+              <text x="45" y="96" fill="#38bdf8" font-size="10">Polygon (1 área)</text>
+
+              <polygon points="165,22 215,20 210,75 160,70" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" stroke-width="2" />
+              <polygon points="230,30 265,28 262,55 228,52" fill="rgba(167,139,250,0.25)" stroke="#a78bfa" stroke-width="2" />
+              <text x="160" y="96" fill="#a78bfa" font-size="10">MultiPolygon (2+ partes = 1 linha)</text>
+            </svg>
+          </div>
+          <div class="analogy-box">
+            <strong>Analogia:</strong> Um bairro contínuo (Benfica) é um <code>Polygon</code>. Um município com continente + uma ilha (ou um parque cortado ao meio) é um <code>MultiPolygon</code>: várias formas ligadas a uma única linha da tabela.
+          </div>
+        </div>
+
+        <div class="glossary-card" data-term="point linestring ponto linha geometria">
+          <div>
+            <span class="badge">Tipos de Geometria</span>
+            <h3>Point & LineString</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;">As duas geometrias mais leves para representar locais exatos e trajetos.</p>
+            <svg viewBox="0 0 300 100">
+              <circle cx="55" cy="40" r="6" fill="#10b981" />
+              <circle cx="95" cy="65" r="6" fill="#10b981" />
+              <circle cx="75" cy="25" r="6" fill="#10b981" />
+              <text x="45" y="96" fill="#10b981" font-size="10">Point (Paradas)</text>
+
+              <polyline points="160,70 195,35 230,55 268,22" fill="none" stroke="#f59e0b" stroke-width="3" />
+              <text x="165" y="96" fill="#f59e0b" font-size="10">LineString (Ciclovia/Rio)</text>
+            </svg>
+          </div>
+          <div class="analogy-box">
+            <strong>Na prática:</strong> <code>Point</code> guarda um par (X, Y) — ex.: parada de ônibus ou escola. <code>LineString</code> conecta vários pontos em sequência — ex.: ciclovia, avenida ou rio.
+          </div>
+        </div>
+
+        <div class="glossary-card" data-term="vetor raster pixel imagem satelite">
+          <div>
+            <span class="badge purple">Modelos de Dados</span>
+            <h3>Dados Vetoriais vs. Raster</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;">As duas grandes famílias de arquivos que você abre no QGIS.</p>
+            <svg viewBox="0 0 300 100">
+              <polygon points="40,25 100,30 85,78 35,70" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2" />
+              <circle cx="70" cy="50" r="4" fill="#38bdf8" />
+              <text x="35" y="96" fill="#10b981" font-size="10">Vetor (Formas + Tabela)</text>
+
+              <g transform="translate(175,18)">
+                <rect x="0" y="0" width="22" height="22" fill="#065f46" stroke="#0f172a" />
+                <rect x="22" y="0" width="22" height="22" fill="#047857" stroke="#0f172a" />
+                <rect x="44" y="0" width="22" height="22" fill="#10b981" stroke="#0f172a" />
+                <rect x="66" y="0" width="22" height="22" fill="#34d399" stroke="#0f172a" />
+                <rect x="0" y="22" width="22" height="22" fill="#047857" stroke="#0f172a" />
+                <rect x="22" y="22" width="22" height="22" fill="#10b981" stroke="#0f172a" />
+                <rect x="44" y="22" width="22" height="22" fill="#6ee7b7" stroke="#0f172a" />
+                <rect x="66" y="22" width="22" height="22" fill="#059669" stroke="#0f172a" />
+                <rect x="0" y="44" width="22" height="22" fill="#10b981" stroke="#0f172a" />
+                <rect x="22" y="44" width="22" height="22" fill="#34d399" stroke="#0f172a" />
+                <rect x="44" y="44" width="22" height="22" fill="#047857" stroke="#0f172a" />
+                <rect x="66" y="44" width="22" height="22" fill="#065f46" stroke="#0f172a" />
+              </g>
+              <text x="175" y="96" fill="#a78bfa" font-size="10">Raster (Grade de Pixels)</text>
+            </svg>
+          </div>
+          <div class="analogy-box">
+            <strong>Resumo:</strong> <strong>Vetor</strong> são desenhos matemáticos (bairros, ruas, pontos) usados no GeoPandas. <strong>Raster</strong> são imagens de satélite, relevo ou temperatura divididas em pixels (<code>.tif</code>).
+          </div>
+        </div>
+
+        <div class="glossary-card" data-term="geopackage gpkg shapefile shp geojson formatos arquivo">
+          <div>
+            <span class="badge green">Formatos de Arquivo</span>
+            <h3>GeoPackage (.gpkg) vs. Shapefile (.shp) vs. GeoJSON</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;">Como os mapas são salvos no seu computador ou GitHub.</p>
+          </div>
+          <div class="analogy-box">
+            <ul style="padding-left:1.1rem;font-size:0.85rem;">
+              <li><strong>Shapefile (.shp):</strong> Formato antigo; exige 4 a 6 arquivos juntos (<code>.shp</code>, <code>.shx</code>, <code>.dbf</code>, <code>.prj</code>). Se perder um, corrompe.</li>
+              <li><strong>GeoPackage (.gpkg):</strong> O padrão moderno do QGIS. Guarda várias camadas em <strong>1 único arquivo</strong> rápido.</li>
+              <li><strong>GeoJSON (.geojson):</strong> Arquivo de texto leve, ideal para usar na web e subir no <strong>GitHub</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="glossary-card" data-term="buffer clip sjoin dissolve operacoes espaciais">
+          <div>
+            <span class="badge warn">Operações Espaciais</span>
+            <h3>Buffer, Clip, Spatial Join & Dissolve</h3>
+            <p style="font-size:0.9rem;color:#cbd5e1;">Os 4 verbos principais do geoprocessamento intermediário.</p>
+          </div>
+          <div class="analogy-box">
+            <ul style="padding-left:1.1rem;font-size:0.85rem;">
+              <li><strong>Buffer:</strong> Cria uma "auréola" ou raio de distância (ex.: 500m ao redor de um rio ou estação).</li>
+              <li><strong>Clip (Recortar):</strong> Usa um polígono como "forminha de biscoito" para cortar outra camada.</li>
+              <li><strong>Spatial Join (sjoin):</strong> Transfere dados de uma camada para outra por localização (ex.: descobrir o bairro de cada ponto).</li>
+              <li><strong>Dissolve:</strong> Funde vários polígonos pequenos em um só (ex.: juntar bairros para formar as Regionais de Fortaleza).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod1', this.checked)"> Marcar Módulo 01 (Glossário) como concluído</label>
+    </section>
+
+    <!-- ABA 2: TRILHAS & PROJETOS -->
+    <section id="tab-trilhas" class="tab-section">
+      <h2>02. Trilhas Práticas (Mobilidade, Ambiental & IBGE)</h2>
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge green">Trilha A — Mobilidade</span>
+          <h3>Cobertura de Transporte em Fortaleza</h3>
+          <p style="font-size:0.9rem;color:#cbd5e1;">Baixe ciclovias e paradas via OSMnx/Fortaleza em Mapas, crie raios de 400m (<code>buffer</code>) em <code>EPSG:31984</code> e identifique áreas descobertas da cidade.</p>
+        </div>
+        <div class="card">
+          <span class="badge">Trilha B — Ambiental & Territorial</span>
+          <h3>Áreas Verdes & Proteção de Rios (APP)</h3>
+          <p style="font-size:0.9rem;color:#cbd5e1;">Gere faixas de preservação de 30m a 50m ao redor de cursos d'água (como o Rio Cocó ou Maranguapinho) e recorte (<code>clip</code>) com o limite dos bairros para medir conflitos urbanos.</p>
+        </div>
+        <div class="card">
+          <span class="badge purple">Trilha C — Socioeconômica (IBGE)</span>
+          <h3>Renda & Densidade por Setor Censitário</h3>
+          <p style="font-size:0.9rem;color:#cbd5e1;">Una (<code>merge</code>) a malha de setores censitários do IBGE com tabelas de população/renda e gere mapas temáticos graduados no QGIS e GeoPandas.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Roteiro de Evolução (Iniciante → Intermediário)</h3>
+        <p style="font-size:0.92rem;color:#cbd5e1;">
+          <strong>Fase 1 (Fundação):</strong> Abrir camadas no QGIS, conferir o CRS (<code>EPSG:31984</code>) e ler o mesmo arquivo no Google Colab com <code>gpd.read_file()</code>.<br>
+          <strong>Fase 2 (Cruzamentos):</strong> Praticar <code>buffer()</code>, <code>sjoin()</code> e <code>clip()</code> nas duas ferramentas em paralelo.<br>
+          <strong>Fase 3 (Intermediário):</strong> Usar <code>overlay()</code>, <code>dissolve()</code>, tratar <code>MultiPolygon</code> e automatizar tarefas no console <strong>PyQGIS</strong>.
+        </p>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod2', this.checked)"> Marcar Módulo 02 (Trilhas) como concluído</label>
+      </div>
+    </section>
+
+    <!-- ABA 3: COMPARADOR QGIS VS GEOPANDAS VS PYQGIS -->
+    <section id="tab-comparador" class="tab-section">
+      <h2>03. Mesma Tarefa: QGIS vs. GeoPandas vs. PyQGIS</h2>
+      <div class="card">
+        <label><strong>Escolha a operação para comparar os 3 fluxos lado a lado:</strong></label>
+        <select id="workflowSelect" onchange="renderWorkflow()">
+          <option value="buffer">1. Criar Área de Influência (Buffer de 500 metros)</option>
+          <option value="clip">2. Recortar Camada pelo Limite de um Bairro (Clip / Overlay)</option>
+          <option value="sjoin">3. Contar Pontos Dentro de Polígonos (Spatial Join)</option>
+        </select>
+
+        <div class="grid-3" style="margin-top:1rem;">
+          <div style="background:var(--bg-card-alt);padding:1rem;border-radius:8px;border:1px solid var(--border);">
+            <span class="badge green">1. No QGIS (Interface Visual)</span>
+            <div id="wfQgis" style="font-size:0.88rem;color:#e2e8f0;margin-top:0.4rem;"></div>
+          </div>
+          <div style="background:var(--bg-card-alt);padding:1rem;border-radius:8px;border:1px solid var(--border);">
+            <span class="badge">2. No GeoPandas (Colab / Python)</span>
+            <pre id="wfGpd" style="font-size:0.8rem;"></pre>
+          </div>
+          <div style="background:var(--bg-card-alt);padding:1rem;border-radius:8px;border:1px solid var(--border);">
+            <span class="badge purple">3. No PyQGIS (Console do QGIS)</span>
+            <pre id="wfPyqgis" style="font-size:0.8rem;"></pre>
+          </div>
+        </div>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod3', this.checked)"> Marcar Módulo 03 (Fluxos Híbridos) como concluído</label>
+      </div>
+    </section>
+
+    <!-- ABA 4: SIMULADOR ESPACIAL INTERATIVO -->
+    <section id="tab-simulador" class="tab-section">
+      <h2>04. Simulador Espacial Interativo</h2>
+      <div class="card">
+        <div class="sim-bar">
+          <button class="active" onclick="updateSim('base', this)">Camadas Base</button>
+          <button onclick="updateSim('buffer', this)">Buffer (500m)</button>
+          <button onclick="updateSim('clip', this)">Clip (Recorte Ambiental)</button>
+          <button onclick="updateSim('sjoin', this)">Spatial Join (Contagem)</button>
+        </div>
+
+        <svg class="map-canvas" viewBox="0 0 600 290">
+          <polygon id="b1" points="110,35 280,35 270,150 100,140" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <text x="155" y="92" fill="#94a3b8" font-size="12" font-weight="bold">BAIRRO A</text>
+
+          <polygon id="b2" points="280,35 480,45 470,220 270,150" fill="#1e293b" stroke="#475569" stroke-width="2" />
+          <text x="345" y="115" fill="#94a3b8" font-size="12" font-weight="bold">BAIRRO B</text>
+
+          <polyline id="riverLine" points="90,120 240,105 390,145 500,130" fill="none" stroke="#38bdf8" stroke-width="3" />
+          <polyline id="riverBuffer" points="90,120 240,105 390,145 500,130" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="36" stroke-linecap="round" style="display:none;" />
+          <polyline id="riverClipped" points="275,114 390,145 475,134" fill="none" stroke="#10b981" stroke-width="6" style="display:none;" />
+
+          <circle id="p1" cx="170" cy="75" r="6" fill="#f59e0b" />
+          <circle id="p2" cx="220" cy="115" r="6" fill="#f59e0b" />
+          <circle id="p3" cx="350" cy="85" r="6" fill="#f59e0b" />
+          <circle id="p4" cx="410" cy="155" r="6" fill="#f59e0b" />
+        </svg>
+
+        <pre id="simOutput"># Camadas carregadas: Polígonos (Bairros), Linha (Rio/Ciclovia) e Pontos (Equipamentos)
+ax = bairros.plot(color="#1e293b", edgecolor="#475569")
+rio.plot(ax=ax, color="#38bdf8")
+pontos.plot(ax=ax, color="#f59e0b")</pre>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod4', this.checked)"> Marcar Módulo 04 (Simulador) como concluído</label>
+      </div>
+    </section>
+
+    <!-- ABA 5: GITHUB & PORTFÓLIO ESTRATÉGICO -->
+    <section id="tab-github" class="tab-section">
+      <h2>05. GitHub na Prática: Backup, Versionamento & Portfólio</h2>
+      <p style="color:var(--text-muted);margin-bottom:1rem;">Aprenda os dois jeitos de enviar seus projetos (pelo navegador/Colab e pelo Terminal Git) e como transformar seus repositórios em vitrine profissional.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge green">Jeito 1 — Rápido (Navegador & Google Colab)</span>
+          <h3>Sem precisar digitar comandos</h3>
+          <ol class="step-list" style="margin-top:0.5rem;">
+            <li><strong>No Google Colab:</strong> Vá em <em>Arquivo → Salvar uma cópia no GitHub</em>. Ele cria automaticamente o botão <strong>"Open in Colab"</strong> no topo do notebook!</li>
+            <li><strong>No Navegador (GitHub.com):</strong> Abra seu repositório, clique em <em>Add file → Upload files</em>, arraste seus arquivos (<code>.ipynb</code>, <code>.geojson</code>, <code>README.md</code>) e clique em <strong>Commit changes</strong>.</li>
+            <li><strong>Publicar Sites/Mapas (GitHub Pages):</strong> Em <em>Settings → Pages</em>, selecione a branch <code>main</code> para transformar qualquer <code>index.html</code> (ou mapa exportado do <code>.explore()</code>) em um link público.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <span class="badge">Jeito 2 — Profissional (Terminal / Git CLI)</span>
+          <h3>Os 5 comandos que você vai usar na vida real</h3>
+          <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button># 1. Baixar um repositório do GitHub para o seu PC
+git clone https://github.com/seu-usuario/geostack-studio.git
+
+# 2. Entrar na pasta e ver o que mudou
+cd geostack-studio
+git status
+
+# 3. Preparar e salvar uma versão (Commit)
+git add .
+git commit -m "feat: adiciona analise de ciclovias em Fortaleza"
+
+# 4. Enviar as alterações para o GitHub
+git push origin main</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge warn">Regra de Ouro para Arquivos de Mapa no GitHub</span>
+        <h3>Cuidado com o limite de 100 MB (e como evitar travar o repositório)</h3>
+        <p style="font-size:0.9rem;color:#cbd5e1;margin-bottom:0.6rem;">Arquivos geoespaciais brutos (como imagens de satélite <code>.tif</code> ou malhas nacionais inteiras do IBGE) costumam passar de 100 MB e são bloqueados pelo GitHub. Para evitar problemas:</p>
+        <ul class="step-list">
+          <li><strong>Recorte antes de subir:</strong> Salve no repositório apenas o recorte da sua área de estudo (ex.: apenas Fortaleza em <code>.geojson</code> ou <code>.gpkg</code> leve, abaixo de 15 MB).</li>
+          <li><strong>Use um arquivo <code>.gitignore</code>:</strong> Ele manda o Git ignorar pastas temporárias e arquivos pesados locais automaticamente.</li>
+        </ul>
+        <pre><button class="copy-btn" onclick="copyCode(this)">Copiar</button># Exemplo de .gitignore ideal para projetos QGIS + Python
+__pycache__/
+.ipynb_checkpoints/
+*.tif
+*.tiff
+*.zip
+dados_brutos_pesados/</pre>
+      </div>
+
+      <div class="card">
+        <span class="badge purple">Como usar o GitHub a seu favor (Portfólio + Faculdade)</span>
+        <h3>Checklist de Repositório de Alto Impacto</h3>
+        <div class="checklist-box" style="margin-top:0.5rem;">
+          <label><input type="checkbox"> <strong>README.md com imagem do mapa:</strong> Tire um print bonito do mapa gerado no QGIS ou Colab e arraste direto para o README — recrutadores olham o resultado visual antes do código.</label>
+          <label><input type="checkbox"> <strong>Fixar os 6 melhores projetos (Pinned Repos):</strong> Na página inicial do seu perfil GitHub, clique em <em>Customize your pins</em> para destacar seus melhores projetos de GeoPandas, QGIS e sistemas.</label>
+          <label><input type="checkbox"> <strong>Estrutura limpa em pastas:</strong> Separe <code>notebooks/</code> (código), <code>dados/</code> (GeoJSONs leves), <code>mapas/</code> (imagens/HTMLs) e <code>qgis/</code> (projetos <code>.qgz</code>).</label>
+          <label><input type="checkbox"> <strong>Commits frequentes com mensagens claras:</strong> Em vez de "atualização", escreva o que foi feito (ex.: <code>docs: adiciona glossario visual</code> ou <code>fix: corrige EPSG para 31984</code>).</label>
+        </div>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod5', this.checked)"> Marcar Módulo 05 (GitHub & Portfólio) como concluído</label>
+      </div>
+    </section>
+
+    <!-- ABA 6: PROMPTS IA & ERROS -->
+    <section id="tab-ia" class="tab-section">
+      <h2>06. Gerador de Prompts para IA & Solução de Erros</h2>
+      <div class="card">
+        <label><strong>Tema do Projeto:</strong></label>
+        <select id="aiTheme">
+          <option value="Mobilidade Urbana (ciclovias e paradas de ônibus)">Mobilidade Urbana (ciclovias e paradas)</option>
+          <option value="Análise Ambiental (faixa de proteção de rios e áreas verdes)">Análise Ambiental (rios e áreas verdes)</option>
+          <option value="Socioeconômico (setores censitários do IBGE e escolas)">Socioeconômico (setores censitários IBGE)</option>
+        </select>
+
+        <label style="display:block;margin-top:0.7rem;"><strong>Ferramenta Alvo:</strong></label>
+        <select id="aiTool">
+          <option value="Python com GeoPandas no Google Colab">Python + GeoPandas (Google Colab)</option>
+          <option value="PyQGIS dentro do Console Python do QGIS">PyQGIS (Console do QGIS)</option>
+        </select>
+
+        <button class="btn-primary" onclick="buildAiPrompt()">Gerar Prompt Estruturado</button>
+        <pre id="aiPromptResult">Clique no botão acima para montar um prompt pronto para colar na IA...</pre>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod6', this.checked)"> Marcar Módulo 06 (IA & Depuração) como concluído</label>
+      </div>
+    </section>
+
+    <!-- ABA 7: FLASHCARDS & QUIZ -->
+    <section id="tab-pratica" class="tab-section">
+      <h2>07. Flashcards de Termos & Quiz Final</h2>
+      <p style="color:var(--text-muted);margin-bottom:0.8rem;">Clique nos cartões abaixo para revelar a resposta:</p>
+      <div class="grid-3" style="margin-bottom:1.5rem;">
+        <div class="flashcard" onclick="flipCard(this, 'O que significa EPSG:31984?', 'É o código oficial SIRGAS 2000 / UTM Zona 24S, que projeta o Ceará em plano cartesiano para medir distâncias e áreas em METROS exatos.')">
+          <strong>O que significa EPSG:31984?</strong>
+          <small style="color:var(--accent);margin-top:0.5rem;">(Clique para virar)</small>
+        </div>
+        <div class="flashcard" onclick="flipCard(this, 'Qual a diferença entre Polygon e MultiPolygon?', 'Polygon é uma área única contínua. MultiPolygon agrupa várias áreas separadas (ex.: continente + ilha) em uma única linha da tabela.')">
+          <strong>Qual a diferença entre Polygon e MultiPolygon?</strong>
+          <small style="color:var(--accent);margin-top:0.5rem;">(Clique para virar)</small>
+        </div>
+        <div class="flashcard" onclick="flipCard(this, 'Para que serve o arquivo .gitignore?', 'Para dizer ao Git quais pastas e arquivos pesados (como imagens .tif > 100 MB ou caches) não devem ser enviados ao GitHub.')">
+          <strong>Para que serve o arquivo .gitignore?</strong>
+          <small style="color:var(--accent);margin-top:0.5rem;">(Clique para virar)</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quiz de Fixação</h3>
+        <div class="quiz-item">
+          <p><strong>1. Você baixou um arquivo de bairros com ilhas costeiras e viu o tipo <code>MultiPolygon</code> na coluna geometry. O que isso indica?</strong></p>
+          <div class="quiz-options">
+            <button onclick="checkQuiz(this, false)">Que o arquivo está corrompido e precisa ser apagado.</button>
+            <button onclick="checkQuiz(this, true)">Que um mesmo registro na tabela é composto por dois ou mais polígonos separados.</button>
+          </div>
+        </div>
+        <div class="quiz-item">
+          <p><strong>2. Antes de calcular uma faixa de preservação de 50 metros ao redor de um rio no Ceará, qual CRS você deve aplicar?</strong></p>
+          <div class="quiz-options">
+            <button onclick="checkQuiz(this, true)">EPSG:31984 (SIRGAS 2000 / UTM Zona 24S)</button>
+            <button onclick="checkQuiz(this, false)">EPSG:4326 (WGS 84 em graus)</button>
+          </div>
+        </div>
+        <div class="quiz-item">
+          <p><strong>3. Qual é a sequência correta no terminal Git para salvar suas alterações localmente e enviá-las para o GitHub?</strong></p>
+          <div class="quiz-options">
+            <button onclick="checkQuiz(this, true)">git add . → git commit -m "mensagem" → git push origin main</button>
+            <button onclick="checkQuiz(this, false)">git clone → git delete → git pull</button>
+          </div>
+        </div>
+        <label class="check-complete"><input type="checkbox" onchange="toggleComplete('mod7', this.checked)"> Marcar Módulo 07 (Prática) como concluído</label>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function copyCode(btn) {
+      const text = btn.parentElement.innerText.replace("Copiar", "").trim();
+      navigator.clipboard.writeText(text);
+      btn.innerText = "Copiado!";
+      setTimeout(() => btn.innerText = "Copiar", 1500);
+    }
+
+    function filterGlossary() {
+      const q = document.getElementById('glossarySearch').value.toLowerCase();
+      document.querySelectorAll('.glossary-card').forEach(card => {
+        const terms = card.getAttribute('data-term') + ' ' + card.innerText.toLowerCase();
+        card.style.display = terms.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    const workflows = {
+      buffer: {
+        qgis: "Menu superior: <strong>Vetor → Geoprocessamento → Buffer</strong>. Selecione a camada (já reprojetada em EPSG:31984), defina Distância = <code>500 metros</code> e clique em Executar.",
+        gpd: "gdf_m = gdf.to_crs(epsg=31984)
+buffer_500 = gdf_m.buffer(500)",
+        pyqgis: "processing.run('native:buffer', {
+  'INPUT': camada,
+  'DISTANCE': 500,
+  'OUTPUT': 'memory:'
+})"
+      },
+      clip: {
+        qgis: "Menu superior: <strong>Vetor → Geoprocessamento → Recortar (Clip)</strong>. Camada de entrada = Rio/Ciclovia; Camada de sobreposição = Bairro alvo.",
+        gpd: "recorte = gpd.clip(rio_m, bairro_m)",
+        pyqgis: "processing.run('native:clip', {
+  'INPUT': rio,
+  'OVERLAY': bairro,
+  'OUTPUT': 'memory:'
+})"
+      },
+      sjoin: {
+        qgis: "Menu superior: <strong>Vetor → Analisar → Contar Pontos no Polígono</strong>. Escolha os bairros como polígonos e as escolas/paradas como pontos.",
+        gpd: "juncao = gpd.sjoin(pontos_m, bairros_m, predicate='within')
+contagem = juncao.groupby('NOME').size()",
+        pyqgis: "processing.run('native:countpointsinpolygon', {
+  'POLYGONS': bairros,
+  'POINTS': pontos,
+  'OUTPUT': 'memory:'
+})"
+      }
+    };
+
+    function renderWorkflow() {
+      const key = document.getElementById('workflowSelect').value;
+      document.getElementById('wfQgis').innerHTML = workflows[key].qgis;
+      document.getElementById('wfGpd').innerText = workflows[key].gpd;
+      document.getElementById('wfPyqgis').innerText = workflows[key].pyqgis;
+    }
+    renderWorkflow();
+
+    function updateSim(mode, btn) {
+      document.querySelectorAll('.sim-bar button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('riverBuffer').style.display = (mode === 'buffer') ? 'block' : 'none';
+      document.getElementById('riverClipped').style.display = (mode === 'clip') ? 'block' : 'none';
+
+      const b2 = document.getElementById('b2');
+      if (mode === 'sjoin' || mode === 'clip') {
+        b2.setAttribute('fill', 'rgba(16, 185, 129, 0.2)');
+        b2.setAttribute('stroke', '#10b981');
+      } else {
+        b2.setAttribute('fill', '#1e293b');
+        b2.setAttribute('stroke', '#475569');
+      }
+
+      const codeMap = {
+        base: '# Camadas carregadas: Polígonos (Bairros), Linha (Rio/Ciclovia) e Pontos (Equipamentos)
+ax = bairros.plot(color="#1e293b", edgecolor="#475569")
+rio.plot(ax=ax, color="#38bdf8")
+pontos.plot(ax=ax, color="#f59e0b")',
+        buffer: '# Criando faixa de 500m em EPSG:31984 (metros)
+faixa = rio.to_crs(epsg=31984).buffer(500)
+faixa.plot(color="#38bdf8", alpha=0.3)',
+        clip: '# Recortando apenas o trecho do rio/ciclovia dentro do Bairro B
+trecho_b = gpd.clip(rio.to_crs(epsg=31984), bairro_b.to_crs(epsg=31984))',
+        sjoin: '# Contando quantos pontos caem dentro do Bairro B
+dentro_b = gpd.sjoin(pontos.to_crs(epsg=31984), bairro_b.to_crs(epsg=31984), predicate="within")
+print("Total no Bairro B:", len(dentro_b))'
+      };
+      document.getElementById('simOutput').innerText = codeMap[mode];
+    }
+
+    function buildAiPrompt() {
+      const theme = document.getElementById('aiTheme').value;
+      const tool = document.getElementById('aiTool').value;
+      document.getElementById('aiPromptResult').innerText =
+        `Atue como um instrutor de geoprocessamento. Estou aprendendo do básico ao intermediário e quero desenvolver um projeto de ${theme} em Fortaleza/CE usando ${tool}.
+
+Regras:
+1. Explique rapidamente qualquer termo técnico que usar (como EPSG:31984, MultiPolygon ou sjoin).
+2. Garanta a conversão para EPSG:31984 antes de medir metros ou áreas.
+3. Forneça o código comentado passo a passo e diga como validar o resultado visualmente no QGIS.`;
+    }
+
+    function flipCard(el, front, back) {
+      const showingFront = el.getAttribute('data-flipped') !== 'true';
+      el.setAttribute('data-flipped', showingFront ? 'true' : 'false');
+      el.innerHTML = showingFront
+        ? `<p style="color:#a7f3d0;font-size:0.9rem;">${back}</p>`
+        : `<strong>${front}</strong><small style="color:var(--accent);margin-top:0.5rem;">(Clique para virar)</small>`;
+    }
+
+    function checkQuiz(btn, ok) {
+      btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(ok ? 'correct' : 'wrong');
+    }
+
+    const state = JSON.parse(localStorage.getItem('geostack_progress_v2') || '{}');
+    function refreshProgress() {
+      const mods = ['mod1', 'mod2', 'mod3', 'mod4', 'mod5', 'mod6', 'mod7'];
+      let done = 0;
+      mods.forEach(m => {
+        const cb = document.querySelector(`input[onchange*="${m}"]`);
+        if (cb) cb.checked = !!state[m];
+        if (state[m]) done++;
+      });
+      const pct = Math.round((done / mods.length) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressLabel').innerText = `Progresso: ${pct}% concluído (${done}/7 módulos)`;
+    }
+
+    function toggleComplete(m, val) {
+      state[m] = val;
+      localStorage.setItem('geostack_progress_v2', JSON.stringify(state));
+      refreshProgress();
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    refreshProgress();
+  </script>
+</body>
+</html>
